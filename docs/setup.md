@@ -42,7 +42,31 @@ npm test
 npm start
 ```
 
-You should see `surface revision 8 OK`. Point your domain at port `8787` through your HTTPS proxy (Caddy or Nginx). Keep it running with `pm2 start "npm start" --name tweet-to-app`.
+You should see `surface revision 8 OK`.
+
+### Live setup (xagenc.si, shared VPS)
+
+The app lives in its own folder and user so it never touches other apps on the same server:
+
+| Piece | Where |
+| --- | --- |
+| Code, `.env`, keeper key | `/opt/xagenc/app` (owned by user `xagenc`, `chmod 600` on secrets) |
+| Database + job specs | `/opt/xagenc/app/data` (the only folder it can write) |
+| Service | `deploy/xagenc.service` → `/etc/systemd/system/xagenc.service` |
+| Web | `deploy/nginx-xagenc.si.conf` → its own nginx site file and its own Let's Encrypt certificate |
+
+The service runs as `xagenc` with a read-only system, listens only on `127.0.0.1:8787`, and sees an empty `/opt` apart from its own folder, so other apps' code and keys are invisible to it. nginx is the one shared piece (only one program can own ports 80/443); xagenc.si has its own site file in it.
+
+```bash
+cp deploy/xagenc.service /etc/systemd/system/
+cp deploy/nginx-xagenc.si.conf /etc/nginx/sites-available/xagenc.si
+ln -s ../sites-available/xagenc.si /etc/nginx/sites-enabled/xagenc.si
+nginx -t && systemctl reload nginx
+certbot --nginx -d xagenc.si -d www.xagenc.si
+systemctl enable --now xagenc
+```
+
+In `.env` set `PUBLIC_URL=https://xagenc.si`, `HOST=127.0.0.1` and `TRUST_PROXY=true`.
 
 `DATA_DIR` holds the job database and the hosted job specs. **Back it up and never delete it**: AgenC pins job-spec links on-chain, and they must keep working.
 
