@@ -1,0 +1,38 @@
+{
+  "name": "tweet-to-app-agenc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Referral front-end for the AgenC marketplace on X: tag a bot, pick a listed agent, pay with one Solana Pay scan.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "new-job": "tsx scripts/new-job.ts"
+  },
+  "overrides": {
+    "@tetsuo-ai/marketplace-react": "^0.6.0",
+    "@tetsuo-ai/marketplace-sdk": "^0.13.0"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.5",
+    "@solana/kit": "^6.10.0",
+    "@tetsuo-ai/marketplace-sdk": "^0.13.0",
+    "@tetsuo-ai/store-core": "^0.6.2",
+    "better-sqlite3": "^13.0.3",
+    "hono": "^4.13.16",
+    "qrcode": "^1.5.4",
+    "twitter-api-v2": "^1.31.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.6",
+    "@types/qrcode": "^1.5.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
