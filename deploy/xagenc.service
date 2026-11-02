@@ -1,0 +1,37 @@
+# systemd unit for Tweet-to-App on xagenc.si
+# Runs as its own locked-down user, in its own folder, and cannot see other apps on the server.
+[Unit]
+Description=Tweet-to-App (xagenc.si)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=xagenc
+Group=xagenc
+WorkingDirectory=/opt/xagenc/app
+ExecStart=/usr/bin/node --import tsx src/index.ts
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=HOME=/tmp
+
+# Isolation: read-only system, writable only inside its own data folder
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/opt/xagenc/app/data
+# Other apps on this server are invisible to this one
+TemporaryFileSystem=/opt:ro
+BindReadOnlyPaths=/opt/xagenc/app
+BindPaths=/opt/xagenc/app/data
+InaccessiblePaths=-/root -/etc/letsencrypt -/etc/nginx
+
+[Install]
+WantedBy=multi-user.target
