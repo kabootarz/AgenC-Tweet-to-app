@@ -50,6 +50,7 @@ export function loadConfig() {
   }
   return {
     publicUrl,
+    host: opt("HOST", "127.0.0.1"),
     port: int("PORT", 8787),
     dataDir: resolve(opt("DATA_DIR", "./data")),
     sessionSecret,

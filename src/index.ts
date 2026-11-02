@@ -30,6 +30,8 @@ if (!keeper && process.env.ALLOW_NO_KEEPER !== "true") {
 }
 
 const app = createServer({ config, db, auth, flows, catalog });
-serve({ fetch: app.fetch, port: config.port }, () => console.log(`[web] listening on :${config.port} (${config.publicUrl})`));
+serve({ fetch: app.fetch, hostname: config.host, port: config.port }, () =>
+  console.log(`[web] listening on ${config.host}:${config.port} (${config.publicUrl})`),
+);
 startWatcher({ config, db, chain, flows, keeper });
 startXBot(config, db);
