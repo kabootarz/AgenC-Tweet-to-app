@@ -48,6 +48,7 @@ export function cardPage(publicUrl: string, job: Job) {
 <h1>Tweet-to-App</h1>
 <p class="muted">Job <code>${esc(job.id)}</code> · <span id="status" class="status">loading</span></p>
 <div id="view" class="card" data-job-id="${esc(job.id)}">Loading…</div>
+<script src="/static/wallet.js" defer></script>
 <script src="/static/card.js" defer></script>`;
   return layout("Tweet-to-App job", head, body);
 }

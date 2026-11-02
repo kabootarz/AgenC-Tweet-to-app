@@ -29,18 +29,66 @@
   const solanaPayLink = (action, extra = "") =>
     "solana:" + encodeURIComponent(location.origin + "/api/pay/" + action + "/" + id + extra);
 
+  const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  /** Desktop: one button per installed wallet extension; the wallet pops up with the full transaction. */
+  function browserWalletRow(action, label, extra, msg) {
+    const row = el("div", { class: "row" });
+    const fill = () => {
+      const found = window.T2AWallet ? window.T2AWallet.available() : [];
+      row.replaceChildren();
+      if (!found.length) {
+        row.append(el("p", { class: "warn", text: "No wallet extension found in this browser. Install Phantom or Solflare, or scan the QR with your phone." }));
+        return;
+      }
+      for (const w of found) {
+        row.append(
+          el("button", {
+            class: "btn",
+            type: "button",
+            text: label + " with " + w.name,
+            onclick: async (e) => {
+              const btn = e.currentTarget;
+              btn.disabled = true;
+              msg.textContent = "Check your " + w.name + " window to approve…";
+              try {
+                const sig = await window.T2AWallet.payWithBrowserWallet({
+                  walletName: w.name,
+                  payPath: "/api/pay/" + action + "/" + id + extra,
+                });
+                msg.textContent = "Sent. Waiting for Solana to confirm (" + sig.slice(0, 8) + "…). This card updates by itself.";
+              } catch (err) {
+                msg.textContent = (err && err.message) || "The wallet did not complete the transaction.";
+                btn.disabled = false;
+              }
+            },
+          }),
+        );
+      }
+    };
+    fill();
+    // Some extensions register a moment after the page loads.
+    setTimeout(fill, 800);
+    return row;
+  }
+
   function payBlock(action, label, note, extra = "") {
+    const msg = el("p", { class: "warn", role: "status" });
     return el(
       "div",
       {},
       el("p", { text: note }),
+      isPhone
+        ? el(
+            "div",
+            {},
+            el("div", { class: "row" }, el("a", { class: "btn", href: solanaPayLink(action, extra), text: label + " in wallet app" })),
+            el("p", { class: "warn", text: "Nothing happened? Open Phantom or Solflare, tap its scan button and scan the QR below from another screen." }),
+          )
+        : browserWalletRow(action, label, extra, msg),
+      msg,
+      el("p", { class: "muted", text: isPhone ? "QR code:" : "Or scan with your phone's wallet:" }),
       el("img", { class: "qr", alt: "Solana Pay QR code: " + label, src: "/api/qr/" + action + "/" + id + extra }),
-      el(
-        "div",
-        { class: "row" },
-        el("a", { class: "btn", href: solanaPayLink(action, extra), text: label + " in wallet app" }),
-      ),
-      el("p", { class: "warn", text: "Desktop: scan with Phantom or Solflare. Phone: tap the button." }),
     );
   }
 
