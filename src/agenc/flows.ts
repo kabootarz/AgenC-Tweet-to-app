@@ -100,7 +100,15 @@ export function createFlows(config: Config, chain: Chain, db: Db) {
     if (job.price_lamports && listing.price.toString() !== job.price_lamports) {
       throw new UserFacingError("This agent changed its price since you chose it. Please start a fresh card.");
     }
-    const { moderator } = await resolveListingModerator(job.listing);
+    let moderator: string;
+    try {
+      ({ moderator } = await resolveListingModerator(job.listing));
+    } catch (err) {
+      // AgenC's attestation service is a hard dependency for hiring. When it is down or rate-limited,
+      // tell the buyer plainly instead of a generic failure. Nothing has been built or charged.
+      console.error("[agenc] listing attestation unavailable:", err instanceof Error ? err.message.slice(0, 200) : err);
+      throw new UserFacingError("AgenC's safety check is busy right now. Nothing was charged. Please try again in a minute.");
+    }
     // Deterministic per (job, wallet): rescanning rebuilds the SAME task, so a
     // second payment for one job is impossible (the task account already exists).
     const taskId = taskIdFor(job.id, wallet);

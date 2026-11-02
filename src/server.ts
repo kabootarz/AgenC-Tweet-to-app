@@ -73,7 +73,8 @@ export function createServer(deps: { config: Config; db: Db; auth: Auth; flows: 
   const fail = (c: Context, err: unknown, status: 400 | 500 = 400) => {
     const message = err instanceof UserFacingError ? err.message : "Something went wrong. Please try again.";
     if (!(err instanceof UserFacingError)) console.error(err);
-    return c.json({ error: message }, err instanceof UserFacingError ? 400 : status);
+    // `message` is what Solana Pay wallets display; `error` is what our own pages read.
+    return c.json({ error: message, message }, err instanceof UserFacingError ? 400 : status);
   };
 
   // ---------- pages ----------

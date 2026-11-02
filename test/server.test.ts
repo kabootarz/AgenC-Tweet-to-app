@@ -85,7 +85,8 @@ test("Solana Pay GET answers label/icon; POST returns user-facing errors", async
     body: JSON.stringify({ account: "Vote111111111111111111111111111111111111111" }),
   });
   assert.equal(post.status, 400);
-  assert.deepEqual(await post.json(), { error: "stubbed" });
+  // `message` is what Solana Pay wallets (Phantom, Solflare) show the user.
+  assert.deepEqual(await post.json(), { error: "stubbed", message: "stubbed" });
 });
 
 test("QR endpoint returns an SVG", async () => {
